@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AES 線上加密/解密工具</title>
+    <!-- 引入 CryptoJS 函式庫 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        body {
+            font-family: "Microsoft JhengHei", Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .btn-encrypt {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .btn-encrypt:hover { background-color: #45a049; }
+        
+        .btn-decrypt {
+            background-color: #2196F3;
+            color: white;
+        }
+        .btn-decrypt:hover { background-color: #0b7dda; }
+
+        .btn-clear {
+            background-color: #e7e7e7;
+            color: #333;
+        }
+        .btn-clear:hover { background-color: #d7d7d7; }
+
+        .result-box {
+            margin-top: 20px;
+            background: #eef;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #ccd;
+            word-break: break-all;
+            display: none; /* 預設隱藏 */
+        }
+        .result-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🔒 AES 加密/解密工具</h2>
+
+    <div class="form-group">
+        <label for="inputText">輸入內容 (要加密的文字 或 密文)</label>
+        <textarea id="inputText" placeholder="在這裡輸入密碼或訊息..."></textarea>
+    </div>
+
+    <div class="form-group">
+        <label for="secretKey">密鑰 (設定一組密碼來上鎖/解鎖)</label>
+        <input type="text" id="secretKey" placeholder="例如: mySecret123">
+    </div>
+
+    <div class="buttons">
+        <button class="btn-encrypt" onclick="encryptText()">加密 🔒</button>
+        <button class="btn-decrypt" onclick="decryptText()">解密 🔓</button>
+        <button class="btn-clear" onclick="clearFields()">清空</button>
+    </div>
+
+    <div id="resultArea" class="result-box">
+        <div class="result-title">結果：</div>
+        <div id="outputText"></div>
+    </div>
+</div>
+
+<script>
+    // 加密功能
+    function encryptText() {
+        const text = document.getElementById('inputText').value;
+        const key = document.getElementById('secretKey').value;
+
+        if (!text || !key) {
+            alert("請輸入內容和密鑰！");
+            return;
+        }
+
+        try {
+            // 使用 AES 加密
+            const encrypted = CryptoJS.AES.encrypt(text, key).toString();
+            showResult(encrypted);
+        } catch (e) {
+            alert("加密失敗，請重試。");
+        }
+    }
+
+    // 解密功能
+    function decryptText() {
+        const encryptedText = document.getElementById('inputText').value;
+        const key = document.getElementById('secretKey').value;
+
+        if (!encryptedText || !key) {
+            alert("請輸入密文和密鑰！");
+            return;
+        }
+
+        try {
+            // 使用 AES 解密
+            const bytes = CryptoJS.AES.decrypt(encryptedText, key);
+            const originalText = bytes.toString(CryptoJS.enc.Utf8);
+
+            if (originalText) {
+                showResult(originalText);
+            } else {
+                // 如果解密出來是空的，通常代表密鑰錯誤
+                alert("解密失敗！可能是密鑰錯誤，或是密文不完整。");
+            }
+        } catch (e) {
+            alert("解密發生錯誤，請檢查密文格式。");
+        }
+    }
+
+    // 顯示結果
+// pwd : U2FsdGVkX1+yOdKz68TKSdKaT3HBCyhgVz6TrfuudUMdzFXvJ3o31AhtwKcejfams8cdBr934AfnUZgkzjWJPw==
+// tips : 343a8959df87f1adb3a9a8819ee3509f489a65832c5b10bf7001183cd0fabbb2
+    function showResult(text) {
+        const resultArea = document.getElementById('resultArea');
+        const outputText = document.getElementById('outputText');
+        
+        outputText.innerText = text;
+        resultArea.style.display = 'block';
+    }
+
+    // 清空欄位
+    function clearFields() {
+        document.getElementById('inputText').value = '';
+        document.getElementById('secretKey').value = '';
+        document.getElementById('resultArea').style.display = 'none';
+        document.getElementById('outputText').innerText = '';
+    }
+</script>
+
+</body>
+</html>
